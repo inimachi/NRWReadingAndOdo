@@ -265,7 +265,7 @@
         <input type="number" step="any" id="mTotalizer2" placeholder="Backflow" />
       </div>
       <div class="field">
-        <label data-i18n="flowrate">Flowrate (l/s)</label>
+        <label data-i18n="flowrate">Flowrate (m³/hr)</label>
         <input type="number" step="any" id="mFlowrate" placeholder="12.5" />
       </div>
     </div>
@@ -407,7 +407,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const SCRIPT_URL = 'GANTI_DENGAN_WEB_APP_URL_v1_8_HANG';
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzw3kQeqCYSZkXIy3yYZyQjhvrnRajNZhRqS3DknX3g6pOeMXyBfMpTdc9k_C0hbLnotQ/exec';
   const MAX_PHOTOS = 3;
   const MAX_RAW_DIM = 1024;
   const RAW_QUALITY = 0.65;
@@ -548,8 +548,8 @@
 
   let lang = 'ms';
   const i18n = {
-    ms: { staff:'Nama Technician / Labourer *', searchDma:'Fast Search DMA / Sub-Zone', district:'District / Sub-Zone *', dma:'Pilih DMA *', cycle:'Reading Cycle (Auto ikut bulan, boleh tukar) *', totalizer:'Totalizer 1 (m³) *', totalizer2:'Totalizer 2 (m³)', flowrate:'Flowrate (l/s)', meterPhoto:'Gambar Screen Magflowmeter (Min 1) *', cabPhoto:'Gambar Cabinet Surrounding (Min 1) *', selectVehicle:'Pilih Kenderaan Pasukan *', manualPlate:'No. Pendaftaran Manual *', equipType:'Jenis Tong / Peralatan *', odometer:'Bacaan Odometer (km) *', rm:'Jumlah (RM)', liters:'Liter (L)', notes:'Catatan (Optional)', submit:'Hantar Rekod' },
-    en: { staff:'Technician / Labourer Name *', searchDma:'Fast Search DMA / Sub-Zone', district:'District / Sub-Zone *', dma:'Select DMA *', cycle:'Reading Cycle (Auto by month, overrideable) *', totalizer:'Totalizer 1 (m³) *', totalizer2:'Totalizer 2 (m³)', flowrate:'Flowrate (l/s)', meterPhoto:'Magflowmeter Screen Photo (Min 1) *', cabPhoto:'Cabinet Surrounding Photo (Min 1) *', selectVehicle:'Select Team Vehicle *', manualPlate:'Manual Plate Number *', equipType:'Jerrycan / Equipment Type *', odometer:'Odometer Reading (km) *', rm:'Amount (RM)', liters:'Liters (L)', notes:'Notes (Optional)', submit:'Submit Record' }
+    ms: { staff:'Nama Technician / Labourer *', searchDma:'Fast Search DMA / Sub-Zone', district:'District / Sub-Zone *', dma:'Pilih DMA *', cycle:'Reading Cycle (Auto ikut bulan, boleh tukar) *', totalizer:'Totalizer 1 (m³) *', totalizer2:'Totalizer 2 (m³)', flowrate:'Flowrate (m³/hr)', meterPhoto:'Gambar Screen Magflowmeter (Min 1) *', cabPhoto:'Gambar Cabinet Surrounding (Min 1) *', selectVehicle:'Pilih Kenderaan Pasukan *', manualPlate:'No. Pendaftaran Manual *', equipType:'Jenis Tong / Peralatan *', odometer:'Bacaan Odometer (km) *', rm:'Jumlah (RM)', liters:'Liter (L)', notes:'Catatan (Optional)', submit:'Hantar Rekod' },
+    en: { staff:'Technician / Labourer Name *', searchDma:'Fast Search DMA / Sub-Zone', district:'District / Sub-Zone *', dma:'Select DMA *', cycle:'Reading Cycle (Auto by month, overrideable) *', totalizer:'Totalizer 1 (m³) *', totalizer2:'Totalizer 2 (m³)', flowrate:'Flowrate (m³/hr)', meterPhoto:'Magflowmeter Screen Photo (Min 1) *', cabPhoto:'Cabinet Surrounding Photo (Min 1) *', selectVehicle:'Select Team Vehicle *', manualPlate:'Manual Plate Number *', equipType:'Jerrycan / Equipment Type *', odometer:'Odometer Reading (km) *', rm:'Amount (RM)', liters:'Liters (L)', notes:'Notes (Optional)', submit:'Submit Record' }
   };
 
   function renderChangelog() {
@@ -821,7 +821,7 @@
       ? `<div><strong>Staff:</strong> ${r.staff}</div><div><strong>District / Cycle:</strong> ${r.district} (${r.cycle})</div>
          <div><strong>DMA:</strong> ${r.dma}</div><div><strong>GPS:</strong> ${r.gps}</div>
          <div><strong>Totalizer 1:</strong> ${r.totalizer} m³</div><div><strong>Totalizer 2 (Backflow):</strong> ${r.totalizer2} m³</div>
-         <div><strong>Flowrate:</strong> ${r.flowrate} l/s</div><div><strong>Catatan:</strong> ${r.notes}</div>`
+         <div><strong>Flowrate:</strong> ${r.flowrate} m³/hr</div><div><strong>Catatan:</strong> ${r.notes}</div>`
       : `<div><strong>Staff:</strong> ${r.staff}</div><div><strong>Mode:</strong> ${r.fuelMode}</div>
          <div><strong>Kenderaan/Item:</strong> ${r.targetLabel}</div><div><strong>Odometer:</strong> ${r.odometer} km</div>
          <div><strong>RM / Liter:</strong> RM ${r.amountRm} / ${r.liters} L</div><div><strong>GPS:</strong> ${r.gps}</div>
