@@ -1,7 +1,7 @@
 {
-  "name": "NRWSP Reading & Odo Update",
-  "short_name": "NRWSP v1.8",
-  "description": "PBAPP NRW Seberang Perai Magflowmeter Reading & Odometer PWA",
+  "name": "PBAPP NRW Reading & Odo Update",
+  "short_name": "PBAPP NRW v2.0",
+  "description": "PBAPP NRW (Seberang Perai & Penang Island) Magflowmeter Reading & Odometer PWA",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
