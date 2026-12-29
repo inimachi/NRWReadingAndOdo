@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PBAPP NRW Reading & Odo v2.1</title>
+  <title>PBAPP NRW Reading & Odo v2.2</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0284c7" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="PBAPP NRW v2.1" />
+  <meta name="apple-mobile-web-app-title" content="PBAPP NRW v2.2" />
   <style>
     :root {
       --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
@@ -215,7 +215,7 @@
 <body>
 
 <div class="topbar">
-  <h1>📡 PBAPP NRW v2.1</h1>
+  <h1>📡 PBAPP NRW v2.2</h1>
   <div class="actions">
     <button class="icon-btn" id="masterBtn" title="Master Data Manager (Admin PIN)">⚙️ Data</button>
     <button class="icon-btn" id="lastPdfBtn" title="Last PDF Backup">📄 PDF</button>
@@ -348,8 +348,8 @@
         <input type="text" id="fManualPlate" placeholder="Cth: PQQ 1234" style="text-transform:uppercase;" />
       </div>
       <div class="field">
-        <label data-i18n="odometer">Bacaan Odometer (km) *</label>
-        <input type="number" id="fOdo" placeholder="Cth: 85420" />
+        <label data-i18n="odometer">Bacaan Odometer (km)</label>
+        <input type="number" id="fOdo" placeholder="Cth: 85420 (Wajib untuk kenderaan)" />
       </div>
     </div>
 
@@ -376,6 +376,11 @@
     <div class="field">
       <label id="fuelPhotoLabel">Gambar Odometer Kereta *</label>
       <div class="photo-slots" id="odoSlots"></div>
+    </div>
+
+    <div class="field">
+      <label data-i18n="receiptPhoto">Gambar Resit Minyak (Optional)</label>
+      <div class="photo-slots" id="receiptSlots"></div>
     </div>
 
     <div class="field">
@@ -464,7 +469,7 @@
 <div class="modal-backdrop" id="changelogModal">
   <div class="modal-card">
     <div class="modal-head">
-      <h2 id="clModalTitle">📋 Changelog (v1.0 → v2.1)</h2>
+      <h2 id="clModalTitle">📋 Changelog (v1.0 → v2.2)</h2>
       <button class="btn-sec" id="closeClBtn">✕</button>
     </div>
     <div class="modal-body" id="changelogBody"></div>
@@ -541,30 +546,14 @@
 
   const CHANGELOG_DATA = {
     ms: [
-      { ver: 'v2.1 (Latest)', desc: 'Tambah kunci Admin PIN untuk Master Data Manager (⚙️ Data); tambah filter Region (SP: SPT/SPU/SPS & PG: DBD/DTL) sebelum dropdown District & DMA.' },
-      { ver: 'v2.0', desc: 'Rebrand ke PBAPP NRW v2.0 (Seberang Perai & Penang Island); tambah Master Data Manager synced dengan Google Sheet; unit Flowrate m³/hr.' },
-      { ver: 'v1.8', desc: 'Tambah dropdown Reading Cycle (Cycle 1, 3, 5, 7, 9, 11) auto ikut bulan + manifest.json untuk PWA Android.' },
-      { ver: 'v1.7', desc: 'Tambah Totalizer 2 / Backflow (optional); Changelog dwibahasa (BM/EN); Queue Manager manual sync; betulkan print CSS PDF 1 muka surat.' },
-      { ver: 'v1.6', desc: 'Tambah Single-Page PDF Backup + butang Last PDF & modal Changelog.' },
-      { ver: 'v1.5', desc: 'Folder gambar ikut bulan (Photos/YYYY-MM); dropdown kenderaan + manual plate; mod Tong / Pump / Pemotong Rumput.' },
-      { ver: 'v1.4', desc: 'Fast Search DMA; compress 1024px @ 0.65 + fallback HEIC (heic2any).' },
-      { ver: 'v1.3', desc: 'Dropdown penuh technician/labourer + District/Sub-Zone + DMA ikut district.' },
-      { ver: 'v1.2', desc: 'Auto-cop watermark tarikh/masa Malaysia, GPS, DMA/plate & nama staf.' },
-      { ver: 'v1.1', desc: 'Slot dinamik gambar (min 1, max 3) untuk Magflowmeter & Cabinet Surrounding.' },
-      { ver: 'v1.0', desc: 'Prototype single-file HTML PWA + Google Apps Script backend.' }
+      { ver: 'v2.2 (Latest)', desc: 'Odometer jadi optional untuk mod Tong/Pump/Rumput; tambah slot gambar Resit Minyak ber-watermark (masuk Sheet/Drive & 1-page PDF backup).' },
+      { ver: 'v2.1', desc: 'Tambah kunci Admin PIN untuk Master Data Manager (⚙️ Data); tambah filter Region (SP & PG) sebelum dropdown District & DMA.' },
+      { ver: 'v2.0', desc: 'Rebrand ke PBAPP NRW v2.0; Master Data Manager synced dengan Google Sheet; unit Flowrate m³/hr.' }
     ],
     en: [
-      { ver: 'v2.1 (Latest)', desc: 'Added Admin PIN lockfor Master Data Manager (⚙️ Data); added Region filter (SP: SPT/SPU/SPS & PG: DBD/DTL) before District & DMA dropdowns.' },
-      { ver: 'v2.0', desc: 'Rebranded to PBAPP NRW v2.0 (Seberang Perai & Penang Island); added Master Data Manager synced with Google Sheets; Flowrate unit m³/hr.' },
-      { ver: 'v1.8', desc: 'Added Magflowmeter Reading Cycle dropdown (Cycle 1, 3, 5, 7, 9, 11) auto-selected by month + manifest.json for Android PWA.' },
-      { ver: 'v1.7', desc: 'Added optional Totalizer 2 / Backflow; bilingual Changelog (BM/EN); Queue Manager for manual sync; fixed 1-page PDF print CSS.' },
-      { ver: 'v1.6', desc: 'Added Single-Page PDF Backup + Last PDF button & Changelog modal.' },
-      { ver: 'v1.5', desc: 'Monthly Drive photo folders (Photos/YYYY-MM); fleet dropdown + manual plate; Jerrycan / Pump / Grass Cutter mode.' },
-      { ver: 'v1.4', desc: 'Fast Search DMA; 1024px @ 0.65 compression + HEIC fallback (heic2any).' },
-      { ver: 'v1.3', desc: 'Full staff dropdown + District/Sub-Zone + district-filtered DMAs.' },
-      { ver: 'v1.2', desc: 'Auto-burned canvas watermark with Malaysia timestamp, GPS, DMA/plate & staff.' },
-      { ver: 'v1.1', desc: 'Dynamic photo slots (min 1, max 3) for Magflowmeter & Cabinet Surrounding.' },
-      { ver: 'v1.0', desc: 'Initial single-file HTML PWA + Google Apps Script backend.' }
+      { ver: 'v2.2 (Latest)', desc: 'Odometer optional for Jerrycan/Pump/Grass Cutter mode; added watermarked Fuel Receipt photo slot (saved to Sheet/Drive & 1-page PDF backup).' },
+      { ver: 'v2.1', desc: 'Added Admin PIN lock for Master Data Manager (⚙️ Data); added Region filter (SP & PG) before District & DMA dropdowns.' },
+      { ver: 'v2.0', desc: 'Rebranded to PBAPP NRW v2.0; Master Data Manager synced with Google Sheets; Flowrate unit m³/hr.' }
     ]
   };
 
@@ -576,6 +565,7 @@
   const mDma = document.getElementById('mDma');
   const mCycle = document.getElementById('mCycle');
   const dmaSearch = document.getElementById('dmaSearch');
+  const fOdo = document.getElementById('fOdo');
 
   mCycle.value = getAutoCycleByMonth();
 
@@ -840,7 +830,7 @@
   document.getElementById('closeMasterBtn').onclick = () => masterModal.classList.remove('open');
   document.getElementById('pullMasterBtn').onclick = () => pullMasterFromSheet(true);
   document.getElementById('pushMasterBtn').onclick = async () => {
-    if (SCRIPT_URL.includes('GANTI_DENGAN_')) return toast('⚠️ Tukar SCRIPT_URL dengan Web App URL GAS v2.0 dulu!', 'var(--err)');
+    if (SCRIPT_URL.includes('GANTI_DENGAN_')) return toast('⚠️ Tukar SCRIPT_URL dengan Web App URL GAS dulu!', 'var(--err)');
     try {
       toast('💾 Menyimpan Master Data ke Sheet...', 'var(--primary)');
       const r = await sendPayload({ type: 'saveMaster', master: masterData });
@@ -859,12 +849,14 @@
   });
 
   let fuelMode = 'vehicle';
+  fOdo.required = true;
   document.querySelectorAll('.mode-btn').forEach(btn => {
     btn.onclick = () => {
       fuelMode = btn.dataset.mode;
       document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
       document.getElementById('vehicleFields').classList.toggle('hidden', fuelMode !== 'vehicle');
       document.getElementById('equipmentFields').classList.toggle('hidden', fuelMode !== 'equipment');
+      fOdo.required = (fuelMode === 'vehicle');
       document.getElementById('fuelPhotoLabel').textContent = fuelMode === 'vehicle'
         ? (lang === 'ms' ? 'Gambar Odometer Kereta *' : 'Car Odometer Photo *')
         : (lang === 'ms' ? 'Gambar Tong / Resit Isi Minyak *' : 'Jerrycan / Fuel Receipt Photo *');
@@ -885,12 +877,12 @@
 
   let lang = 'ms';
   const i18n = {
-    ms: { staff:'Nama Technician / Labourer *', region:'Region (Kawasan) *', searchDma:'Fast Search DMA / Sub-Zone', district:'District / Sub-Zone *', dma:'Pilih DMA *', cycle:'Reading Cycle (Auto ikut bulan, boleh tukar) *', totalizer:'Totalizer 1 (m³) *', totalizer2:'Totalizer 2 (m³)', flowrate:'Flowrate (m³/hr)', meterPhoto:'Gambar Screen Magflowmeter (Min 1) *', cabPhoto:'Gambar Cabinet Surrounding (Min 1) *', selectVehicle:'Pilih Kenderaan Pasukan *', manualPlate:'No. Pendaftaran Manual *', equipType:'Jenis Tong / Peralatan *', odometer:'Bacaan Odometer (km) *', rm:'Jumlah (RM)', liters:'Liter (L)', notes:'Catatan (Optional)', submit:'Hantar Rekod' },
-    en: { staff:'Technician / Labourer Name *', region:'Region (Area) *', searchDma:'Fast Search DMA / Sub-Zone', district:'District / Sub-Zone *', dma:'Select DMA *', cycle:'Reading Cycle (Auto by month, overrideable) *', totalizer:'Totalizer 1 (m³) *', totalizer2:'Totalizer 2 (m³)', flowrate:'Flowrate (m³/hr)', meterPhoto:'Magflowmeter Screen Photo (Min 1) *', cabPhoto:'Cabinet Surrounding Photo (Min 1) *', selectVehicle:'Select Team Vehicle *', manualPlate:'Manual Plate Number *', equipType:'Jerrycan / Equipment Type *', odometer:'Odometer Reading (km) *', rm:'Amount (RM)', liters:'Liters (L)', notes:'Notes (Optional)', submit:'Submit Record' }
+    ms: { staff:'Nama Technician / Labourer *', region:'Region (Kawasan) *', searchDma:'Fast Search DMA / Sub-Zone', district:'District / Sub-Zone *', dma:'Pilih DMA *', cycle:'Reading Cycle (Auto ikut bulan, boleh tukar) *', totalizer:'Totalizer 1 (m³) *', totalizer2:'Totalizer 2 (m³)', flowrate:'Flowrate (m³/hr)', meterPhoto:'Gambar Screen Magflowmeter (Min 1) *', cabPhoto:'Gambar Cabinet Surrounding (Min 1) *', selectVehicle:'Pilih Kenderaan Pasukan *', manualPlate:'No. Pendaftaran Manual *', equipType:'Jenis Tong / Peralatan *', odometer:'Bacaan Odometer (km)', receiptPhoto:'Gambar Resit Minyak (Optional)', rm:'Jumlah (RM)', liters:'Liter (L)', notes:'Catatan (Optional)', submit:'Hantar Rekod' },
+    en: { staff:'Technician / Labourer Name *', region:'Region (Area) *', searchDma:'Fast Search DMA / Sub-Zone', district:'District / Sub-Zone *', dma:'Select DMA *', cycle:'Reading Cycle (Auto by month, overrideable) *', totalizer:'Totalizer 1 (m³) *', totalizer2:'Totalizer 2 (m³)', flowrate:'Flowrate (m³/hr)', meterPhoto:'Magflowmeter Screen Photo (Min 1) *', cabPhoto:'Cabinet Surrounding Photo (Min 1) *', selectVehicle:'Select Team Vehicle *', manualPlate:'Manual Plate Number *', equipType:'Jerrycan / Equipment Type *', odometer:'Odometer Reading (km)', receiptPhoto:'Fuel Receipt Photo (Optional)', rm:'Amount (RM)', liters:'Liters (L)', notes:'Notes (Optional)', submit:'Submit Record' }
   };
 
   function renderChangelog() {
-    document.getElementById('clModalTitle').textContent = '📋 Changelog (v1.0 → v2.1)';
+    document.getElementById('clModalTitle').textContent = '📋 Changelog (v1.0 → v2.2)';
     document.getElementById('changelogBody').innerHTML = CHANGELOG_DATA[lang].map(item =>
       `<div class="cl-item"><div class="cl-ver">${item.ver}</div><div class="cl-desc">${item.desc}</div></div>`
     ).join('');
@@ -935,10 +927,23 @@
     return (opt && opt.dataset.district) || '-';
   }
   function getWatermarkMeta(group, idx) {
-    const staff = (group === 'odo' ? fStaff.value : mStaff.value).trim() || '-';
-    const contextLabel = group === 'odo' ? getFuelTargetLabel() : `${resolveDistrict()} - ${mDma.value || 'NO DMA'} (${mCycle.value})`;
-    const tagMap = { meter:`METER #${idx+1}`, cab:`SURROUNDING #${idx+1}`, odo: fuelMode==='vehicle' ? `ODOMETER #${idx+1}` : `FUEL #${idx+1}` };
-    return { tag: tagMap[group] || 'PHOTO', contextLabel, staff, ts: formatMalaysiaTimestamp(), gps: currentGps.startsWith('GPS:') ? currentGps : `GPS: ${currentGps}` };
+    const staff = (group === 'odo' || group === 'receipt' ? fStaff.value : mStaff.value).trim() || '-';
+    const contextLabel = (group === 'odo' || group === 'receipt')
+      ? getFuelTargetLabel()
+      : `${resolveDistrict()} - ${mDma.value || 'NO DMA'} (${mCycle.value})`;
+    const tagMap = {
+      meter: `METER #${idx+1}`,
+      cab: `SURROUNDING #${idx+1}`,
+      odo: fuelMode === 'vehicle' ? `ODOMETER #${idx+1}` : `FUEL #${idx+1}`,
+      receipt: `RESIT MINYAK #${idx+1}`
+    };
+    return {
+      tag: tagMap[group] || 'PHOTO',
+      contextLabel,
+      staff,
+      ts: formatMalaysiaTimestamp(),
+      gps: currentGps.startsWith('GPS:') ? currentGps : `GPS: ${currentGps}`
+    };
   }
 
   function isHeicFile(file) {
@@ -1018,7 +1023,12 @@
     });
   }
 
-  const slotsState = { meter:[{raw:'',stamped:''}], cab:[{raw:'',stamped:''}], odo:[{raw:'',stamped:''}] };
+  const slotsState = {
+    meter: [{ raw:'', stamped:'' }],
+    cab: [{ raw:'', stamped:'' }],
+    odo: [{ raw:'', stamped:'' }],
+    receipt: [{ raw:'', stamped:'' }]
+  };
   async function restampGroup(g) { for (let i = 0; i < slotsState[g].length; i++) if (slotsState[g][i].raw) slotsState[g][i].stamped = await stampWatermark(slotsState[g][i].raw, getWatermarkMeta(g, i)); }
   async function refreshMagflowSlots() { await restampGroup('meter'); await restampGroup('cab'); renderSlots('meter','meterSlots','meterCount','addMeterBtn',MAX_PHOTOS,'Meter'); renderSlots('cab','cabSlots','cabCount','addCabBtn',MAX_PHOTOS,'Surrounding'); }
   mDistrict.addEventListener('change', async () => { localStorage.setItem('nrw_district', mDistrict.value); populateDmas(mDistrict.value, dmaSearch.value); await refreshMagflowSlots(); });
@@ -1057,67 +1067,18 @@
     if (addBtnId) document.getElementById(addBtnId).disabled = arr.length >= maxSlots;
   }
   function initPhotoSlots() {
-    slotsState.meter=[{raw:'',stamped:''}]; slotsState.cab=[{raw:'',stamped:''}]; slotsState.odo=[{raw:'',stamped:''}];
+    slotsState.meter = [{ raw:'', stamped:'' }];
+    slotsState.cab = [{ raw:'', stamped:'' }];
+    slotsState.odo = [{ raw:'', stamped:'' }];
+    slotsState.receipt = [{ raw:'', stamped:'' }];
     renderSlots('meter','meterSlots','meterCount','addMeterBtn',MAX_PHOTOS,'Meter');
     renderSlots('cab','cabSlots','cabCount','addCabBtn',MAX_PHOTOS,'Surrounding');
     renderSlots('odo','odoSlots',null,null,1,'Odometer');
+    renderSlots('receipt','receiptSlots',null,null,1,'Resit');
   }
   initPhotoSlots();
   document.getElementById('addMeterBtn').onclick = () => { if (slotsState.meter.length < MAX_PHOTOS) { slotsState.meter.push({raw:'',stamped:''}); renderSlots('meter','meterSlots','meterCount','addMeterBtn',MAX_PHOTOS,'Meter'); } };
   document.getElementById('addCabBtn').onclick   = () => { if (slotsState.cab.length < MAX_PHOTOS)   { slotsState.cab.push({raw:'',stamped:''});   renderSlots('cab','cabSlots','cabCount','addCabBtn',MAX_PHOTOS,'Surrounding'); } };
-
-// 1) Watermark label
-const tagMap = {
-  meter: `METER #${idx + 1}`,
-  cab: `SURROUNDING #${idx + 1}`,
-  odo: fuelMode === 'vehicle' ? `ODOMETER #${idx + 1}` : `FUEL #${idx + 1}`,
-  receipt: `RESIT MINYAK #${idx + 1}`
-};
-
-// 2) Slots state & init
-const slotsState = {
-  meter: [{ raw: '', stamped: '' }],
-  cab: [{ raw: '', stamped: '' }],
-  odo: [{ raw: '', stamped: '' }],
-  receipt: [{ raw: '', stamped: '' }]
-};
-
-function initPhotoSlots() {
-  slotsState.meter = [{ raw: '', stamped: '' }];
-  slotsState.cab = [{ raw: '', stamped: '' }];
-  slotsState.odo = [{ raw: '', stamped: '' }];
-  slotsState.receipt = [{ raw: '', stamped: '' }];
-  renderSlots('meter', 'meterSlots', 'meterCount', 'addMeterBtn', MAX_PHOTOS, 'Meter');
-  renderSlots('cab', 'cabSlots', 'cabCount', 'addCabBtn', MAX_PHOTOS, 'Surrounding');
-  renderSlots('odo', 'odoSlots', null, null, 1, 'Odometer');
-  renderSlots('receipt', 'receiptSlots', null, null, 1, 'Resit');
-}
-
-// 3) Mode switch — odo wajib hanya untuk kenderaan
-const fOdo = document.getElementById('fOdo');
-fOdo.required = (fuelMode === 'vehicle');
-
-// 4) Submit fuel — odo optional untuk equipment, resit masuk payload & PDF
-await restampGroup('odo');
-await restampGroup('receipt');
-const payload = {
-  type: 'fuel',
-  staff,
-  fuelMode: fuelMode.toUpperCase(),
-  targetLabel: getFuelTargetLabel(),
-  odometer: fuelMode === 'vehicle' ? (fOdo.value || '-') : '-',
-  amountRm: document.getElementById('fRm').value,
-  liters: document.getElementById('fLiters').value,
-  gps: currentGps,
-  notes: document.getElementById('fNotes').value.trim(),
-  odoPhoto: slotsState.odo[0].stamped || '',
-  receiptPhoto: slotsState.receipt[0].stamped || ''
-};
-
-// 5) Dalam buildPdfReceipt (bahagian fuel photos)
-const fuelPhotos = [];
-if (payload.odoPhoto) fuelPhotos.push({ label: payload.fuelMode === 'VEHICLE' ? 'Odometer' : 'Fuel/Item', src: payload.odoPhoto });
-if (payload.receiptPhoto) fuelPhotos.push({ label: 'Resit Minyak', src: payload.receiptPhoto });
 
   // Queue Manager
   const queueModal = document.getElementById('queueModal');
@@ -1182,6 +1143,10 @@ if (payload.receiptPhoto) fuelPhotos.push({ label: 'Resit Minyak', src: payload.
   // Single-Page PDF Backup Modal
   const pdfModal = document.getElementById('pdfModal');
   function buildPdfReceipt(payload, statusLabel, isQueued) {
+    const fuelPhotos = [];
+    if (payload.odoPhoto) fuelPhotos.push({ label: payload.fuelMode === 'VEHICLE' ? 'Odometer' : 'Fuel/Item', src: payload.odoPhoto });
+    if (payload.receiptPhoto) fuelPhotos.push({ label: 'Resit Minyak', src: payload.receiptPhoto });
+
     const receipt = {
       ts: formatMalaysiaTimestamp(),
       statusLabel, isQueued, type: payload.type, staff: payload.staff,
@@ -1196,7 +1161,7 @@ if (payload.receiptPhoto) fuelPhotos.push({ label: 'Resit Minyak', src: payload.
             ...(payload.meterPhotos || []).map((src, i) => ({ label: `Meter #${i+1}`, src })),
             ...(payload.cabinetPhotos || []).map((src, i) => ({ label: `Cabinet #${i+1}`, src }))
           ]
-        : (payload.odoPhoto ? [{ label: payload.fuelMode === 'VEHICLE' ? 'Odometer' : 'Fuel/Receipt', src: payload.odoPhoto }] : [])
+        : fuelPhotos
     };
     try { localStorage.setItem('nrw_last_pdf', JSON.stringify(receipt)); } catch {}
     renderPdfReceipt(receipt);
@@ -1219,7 +1184,7 @@ if (payload.receiptPhoto) fuelPhotos.push({ label: 'Resit Minyak', src: payload.
 
     document.getElementById('pdfSheet').innerHTML = `
       <div class="pdf-top">
-        <div><h3>PBAPP NRW — Single-Page Backup (v2.1)</h3><div style="font-size:0.75rem;color:#475569;">${r.ts}</div></div>
+        <div><h3>PBAPP NRW — Single-Page Backup (v2.2)</h3><div style="font-size:0.75rem;color:#475569;">${r.ts}</div></div>
         <span class="pdf-status ${r.isQueued ? 'queued' : ''}">${r.statusLabel}</span>
       </div>
       <div class="pdf-grid">${rowsHtml}</div>
@@ -1288,16 +1253,19 @@ if (payload.receiptPhoto) fuelPhotos.push({ label: 'Resit Minyak', src: payload.
     if (fuelMode === 'vehicle') {
       const target = getFuelTargetLabel();
       if (!target || target === 'NO VEHICLE' || target === 'MANUAL PLATE') return toast('Pilih kereta atau isi no. plet!', 'var(--err)');
-      if (!document.getElementById('fOdo').value) return toast('Bacaan odometer wajib untuk kenderaan!', 'var(--err)');
+      if (!fOdo.value) return toast('Bacaan odometer wajib untuk kenderaan!', 'var(--err)');
     }
     const btn = document.getElementById('fSubmit'); btn.disabled=true; btn.textContent='Menanda watermark...';
     await restampGroup('odo');
+    await restampGroup('receipt');
     const staff = fStaff.value; localStorage.setItem('nrw_staff', staff);
     const payload = {
       type:'fuel', staff, fuelMode: fuelMode.toUpperCase(), targetLabel:getFuelTargetLabel(),
-      odometer: fuelMode==='vehicle' ? document.getElementById('fOdo').value : '-',
+      odometer: fuelMode === 'vehicle' ? (fOdo.value || '-') : '-',
       amountRm:document.getElementById('fRm').value, liters:document.getElementById('fLiters').value,
-      gps:currentGps, notes:document.getElementById('fNotes').value.trim(), odoPhoto:slotsState.odo[0].stamped
+      gps:currentGps, notes:document.getElementById('fNotes').value.trim(),
+      odoPhoto:slotsState.odo[0].stamped || '',
+      receiptPhoto:slotsState.receipt[0].stamped || ''
     };
     btn.textContent='Menghantar...';
     let uploaded = false;
@@ -1308,7 +1276,9 @@ if (payload.receiptPhoto) fuelPhotos.push({ label: 'Resit Minyak', src: payload.
     } catch { const q=getQueue(); q.push(payload); saveQueue(q); toast('📶 Gagal/Offline — simpan Queue & sedia PDF!', 'var(--warn)'); }
     finally {
       buildPdfReceipt(payload, uploaded ? 'UPLOADED' : 'QUEUED / BACKUP', !uploaded);
-      e.target.reset(); fStaff.value=staff; mStaff.value=staff; manualPlateWrap.classList.add('hidden'); initPhotoSlots(); btn.disabled=false; btn.textContent=i18n[lang].submit;
+      e.target.reset(); fStaff.value=staff; mStaff.value=staff; manualPlateWrap.classList.add('hidden');
+      fOdo.required = (fuelMode === 'vehicle');
+      initPhotoSlots(); btn.disabled=false; btn.textContent=i18n[lang].submit;
     }
   };
 </script>
