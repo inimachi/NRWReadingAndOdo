@@ -1066,6 +1066,59 @@
   document.getElementById('addMeterBtn').onclick = () => { if (slotsState.meter.length < MAX_PHOTOS) { slotsState.meter.push({raw:'',stamped:''}); renderSlots('meter','meterSlots','meterCount','addMeterBtn',MAX_PHOTOS,'Meter'); } };
   document.getElementById('addCabBtn').onclick   = () => { if (slotsState.cab.length < MAX_PHOTOS)   { slotsState.cab.push({raw:'',stamped:''});   renderSlots('cab','cabSlots','cabCount','addCabBtn',MAX_PHOTOS,'Surrounding'); } };
 
+// 1) Watermark label
+const tagMap = {
+  meter: `METER #${idx + 1}`,
+  cab: `SURROUNDING #${idx + 1}`,
+  odo: fuelMode === 'vehicle' ? `ODOMETER #${idx + 1}` : `FUEL #${idx + 1}`,
+  receipt: `RESIT MINYAK #${idx + 1}`
+};
+
+// 2) Slots state & init
+const slotsState = {
+  meter: [{ raw: '', stamped: '' }],
+  cab: [{ raw: '', stamped: '' }],
+  odo: [{ raw: '', stamped: '' }],
+  receipt: [{ raw: '', stamped: '' }]
+};
+
+function initPhotoSlots() {
+  slotsState.meter = [{ raw: '', stamped: '' }];
+  slotsState.cab = [{ raw: '', stamped: '' }];
+  slotsState.odo = [{ raw: '', stamped: '' }];
+  slotsState.receipt = [{ raw: '', stamped: '' }];
+  renderSlots('meter', 'meterSlots', 'meterCount', 'addMeterBtn', MAX_PHOTOS, 'Meter');
+  renderSlots('cab', 'cabSlots', 'cabCount', 'addCabBtn', MAX_PHOTOS, 'Surrounding');
+  renderSlots('odo', 'odoSlots', null, null, 1, 'Odometer');
+  renderSlots('receipt', 'receiptSlots', null, null, 1, 'Resit');
+}
+
+// 3) Mode switch — odo wajib hanya untuk kenderaan
+const fOdo = document.getElementById('fOdo');
+fOdo.required = (fuelMode === 'vehicle');
+
+// 4) Submit fuel — odo optional untuk equipment, resit masuk payload & PDF
+await restampGroup('odo');
+await restampGroup('receipt');
+const payload = {
+  type: 'fuel',
+  staff,
+  fuelMode: fuelMode.toUpperCase(),
+  targetLabel: getFuelTargetLabel(),
+  odometer: fuelMode === 'vehicle' ? (fOdo.value || '-') : '-',
+  amountRm: document.getElementById('fRm').value,
+  liters: document.getElementById('fLiters').value,
+  gps: currentGps,
+  notes: document.getElementById('fNotes').value.trim(),
+  odoPhoto: slotsState.odo[0].stamped || '',
+  receiptPhoto: slotsState.receipt[0].stamped || ''
+};
+
+// 5) Dalam buildPdfReceipt (bahagian fuel photos)
+const fuelPhotos = [];
+if (payload.odoPhoto) fuelPhotos.push({ label: payload.fuelMode === 'VEHICLE' ? 'Odometer' : 'Fuel/Item', src: payload.odoPhoto });
+if (payload.receiptPhoto) fuelPhotos.push({ label: 'Resit Minyak', src: payload.receiptPhoto });
+
   // Queue Manager
   const queueModal = document.getElementById('queueModal');
   function getQueue() { return JSON.parse(localStorage.getItem('nrw_queue') || '[]'); }
