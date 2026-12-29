@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PBAPP NRW Reading & Odo v2.0</title>
+  <title>PBAPP NRW Reading & Odo v2.1</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0284c7" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="PBAPP NRW v2.0" />
+  <meta name="apple-mobile-web-app-title" content="PBAPP NRW v2.1" />
   <style>
     :root {
       --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
@@ -114,6 +114,7 @@
       border-radius: 16px; width: 100%; max-width: 680px; max-height: 90vh;
       display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.3);
     }
+    .modal-card.small { max-width: 340px; }
     .modal-head {
       padding: 12px 16px; border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -195,7 +196,7 @@
     @media print {
       @page { size: A4 portrait; margin: 8mm; }
       html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; }
-      .topbar, .container, .toast, #changelogModal, #queueModal, #masterModal { display: none !important; }
+      .topbar, .container, .toast, #changelogModal, #queueModal, #masterModal, #pinModal { display: none !important; }
       #pdfModal {
         display: block !important; position: static !important; inset: auto !important;
         background: none !important; padding: 0 !important;
@@ -214,9 +215,9 @@
 <body>
 
 <div class="topbar">
-  <h1>📡 PBAPP NRW v2.0</h1>
+  <h1>📡 PBAPP NRW v2.1</h1>
   <div class="actions">
-    <button class="icon-btn" id="masterBtn" title="Master Data Manager">⚙️ Data</button>
+    <button class="icon-btn" id="masterBtn" title="Master Data Manager (Admin PIN)">⚙️ Data</button>
     <button class="icon-btn" id="lastPdfBtn" title="Last PDF Backup">📄 PDF</button>
     <button class="icon-btn" id="changelogBtn" title="Changelog">📋 Log</button>
     <button class="icon-btn" id="langBtn">EN</button>
@@ -243,9 +244,18 @@
     </div>
 
     <div class="field">
+      <label data-i18n="region">Region (Kawasan) *</label>
+      <select id="mRegion" required>
+        <option value="">-- Pilih Region --</option>
+        <option value="SP">Seberang Perai (SP — SPT / SPU / SPS)</option>
+        <option value="PG">Penang Island (PG — DBD / DTL)</option>
+      </select>
+    </div>
+
+    <div class="field">
       <label data-i18n="searchDma">Fast Search DMA / Sub-Zone</label>
       <div class="search-wrap">
-        <input type="text" id="dmaSearch" placeholder="Taip nama DMA atau SPTA/DBD/DTL..." autocomplete="off" />
+        <input type="text" id="dmaSearch" placeholder="Taip nama DMA atau kod district..." autocomplete="off" />
         <button type="button" class="clear-btn" id="clearSearchBtn" title="Clear">✕</button>
       </div>
     </div>
@@ -253,7 +263,7 @@
     <div class="row2">
       <div class="field">
         <label data-i18n="district">District / Sub-Zone *</label>
-        <select id="mDistrict" required><option value="">-- Pilih District --</option></select>
+        <select id="mDistrict" required><option value="">-- Pilih Region dulu --</option></select>
       </div>
       <div class="field">
         <label data-i18n="dma">Pilih DMA *</label>
@@ -376,11 +386,31 @@
   </form>
 </div>
 
+<!-- MODAL ADMIN PIN -->
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal-card small">
+    <div class="modal-head">
+      <h2>🔒 Admin PIN Required</h2>
+      <button class="btn-sec" id="closePinBtn">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field" style="margin-bottom:0;">
+        <label>Masukkan PIN Admin (Master Data Manager)</label>
+        <input type="password" inputmode="numeric" maxlength="6" id="adminPinInput" placeholder="••••" style="text-align:center;font-size:1.3rem;letter-spacing:0.3rem;" />
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-sec" id="cancelPinBtn">Batal</button>
+      <button class="btn-pri" id="unlockPinBtn">Buka</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL MASTER DATA MANAGER -->
 <div class="modal-backdrop" id="masterModal">
   <div class="modal-card">
     <div class="modal-head">
-      <h2>⚙️ Master Data Manager</h2>
+      <h2>⚙️ Master Data Manager (Admin)</h2>
       <button class="btn-sec" id="closeMasterBtn">✕</button>
     </div>
     <div class="modal-body">
@@ -434,7 +464,7 @@
 <div class="modal-backdrop" id="changelogModal">
   <div class="modal-card">
     <div class="modal-head">
-      <h2 id="clModalTitle">📋 Changelog (v1.0 → v2.0)</h2>
+      <h2 id="clModalTitle">📋 Changelog (v1.0 → v2.1)</h2>
       <button class="btn-sec" id="closeClBtn">✕</button>
     </div>
     <div class="modal-body" id="changelogBody"></div>
@@ -448,6 +478,7 @@
 
 <script>
   const SCRIPT_URL = 'GANTI_DENGAN_WEB_APP_URL_v2_0_HANG';
+  const ADMIN_PIN = '9874';
   const MAX_PHOTOS = 3;
   const MAX_RAW_DIM = 1024;
   const RAW_QUALITY = 0.65;
@@ -479,9 +510,17 @@
       SPUB: ['KG TOK SANI','TAMAN BUNGA RAMPAI','TAMAN TERATAI','TAMAN BAGAN LALANG','TAMAN SENTRAL','TAMAN PUYU','TAMAN TERAS JAYA','TAMAN DEDAP','TAMAN BUNGA TANJUNG','TAMAN KG JAWA','TAMAN LIMBUNGAN','TAMAN LIMBUNGAN INDAH','TAMAN KAPAL','TAMAN KIMSAR','TAMAN INDERAWASIH','PERAI UTAMA','TAMAN BAGAN','TGKT MAK MANDIN','TAMAN CANTIK','JALAN SAMAGAGAH','TAMAN AMPANG JAJAR','TAMAN JANGGUS JAYA','TAMAN AROWANA','TAMAN KELESAH','TAMAN NALURI','BANDAR SUNWAY','TAMAN SEMBILANG','TAMAN KELISA EMAS','JALAN JENAHAK'],
       SPUC: ['TAMAN DESA SENA','TAMAN POKOK SENA INDAH','KAMPUNG SUNGAI KOROK','JALAN POKOK SENA','KG LUBUK MERIAM','TAMAN BERTAM PERDANA','TAMAN KOSKAM','BERTAM PERDANA 2','TAMAN BERTAM PUTRA','TAMAN SERI DESA','TAMAN CEMPEDAK A','TAMAN CEMPEDAK B','KG TOK BEDU','TAMAN PERDA INDAH','JALAN PADANG MENORA','JALAN POKOK TAMPANG','PENGKALAN BATU','TAMAN MEKAR SARI','TASEK GELUGOR 300MM','TASEK GELUGOR 600MM','PINANG TUNGGAL 150MM','PINANG TUNGGAL 600MM','BTA JALAN LUNAS','BUKIT TOK ALANG','MRSM 24"','SETIA FOUNTAINER','TAMAN DESA ARA PERMAI','TAMAN DESA ARA SURIA','TAMAN DESA ARA JAYA','TAMAN DESA ARA','TAMAN SEPADU','HALAMAN INDAH A','HALAMAN INDAH B'],
       SPSA: ['TAMAN BELIBIS','TAMAN CEMPAKA','TAMAN IDAMAN','IKS SIMPANG 4','IKS TASEK','PERINDUSTRIAN VALDOR','TAMAN KASAWARI','TAMAN MERAK','TAMAN BANDAR TASEK MUTIARA','TAMAN PUTERI GUNUNG','TAMAN PEKATRA INDAH','PERKAMPUNGAN JAWI','PERKAMPUNGAN VALDOR','TAMAN SUNGAI DURI','TAMAN SERI TAMBUN','TAMAN DEDAUN','TAMAN MERPATI INDAH','TAMAN TAMBUN INDAH','TAMAN TAMBUN JAYA','TAMAN CASIA CRESENTIA','KUALA TASEK','HALAMAN SEROJA','BAKAP INDAH A','BAKAP INDAH B','HIJAUAN VALDOR','PULAU AMAN'],
-      SPSB: ['WELLESLEY','TAMAN JAWI JAYA','TAMAN JAWI INDAH','TAMAN JAWI RIA','TAMAN DESA JAWI','TAMAN SINTAR INDAH','TAMAN PANCHOR INDAH','TAMAN CENDERAWASIH','TAMAN ILMU','AMPANG JAJAR 600MM','TAMAN GOLDEN JADE','TAMAN SERI EMAS','TAMAN SINAR','TAMAN SERI ACHEH','TAMAN NURI','TAMAN TERKUKUR INDAH','TAMAN SERI BESTARI','JALAN BYRAM','JALAN CHANGKAT 200MM','TAMAN BUKIT PANCHOR 1','TAMAN BUKIT PANCHOR 2','JALAN CHANGKAT 300MM A','JALAN CHANGKAT 300MM B','NIBONG TEBAL 600MM','TAMAN NIBONG JAYA','TAMAN SRI PANCHOR','TAMAN BISTARI','TAMAN MERBUK RESIDENSI','SUNGAI BAONG','TAMAN WIDURI']
+      SPSB: ['WELLESLEY','TAMAN JAWI JAYA','TAMAN JAWI INDAH','TAMAN JAWI RIA','TAMAN DESA JAWI','TAMAN SINTAR INDAH','TAMAN PANCHOR INDAH','TAMAN CENDERAWASIH','TAMAN ILMU','AMPANG JAJAR 600MM','TAMAN GOLDEN JADE','TAMAN SERI EMAS','TAMAN SINAR','TAMAN SERI ACHEH','TAMAN NURI','TAMAN TERKUKUR INDAH','TAMAN SERI BESTARI','JALAN BYRAM','JALAN CHANGKAT 200MM','TAMAN BUKIT PANCHOR 1','TAMAN BUKIT PANCHOR 2','JALAN CHANGKAT 300MM A','JALAN CHANGKAT 300MM B','NIBONG TEBAL 600MM','TAMAN NIBONG JAYA','TAMAN SRI PANCHOR','TAMAN BISTARI','TAMAN MERBUK RESIDENSI','SUNGAI BAONG','TAMAN WIDURI'],
+      DBD: [],
+      DTL: []
     }
   };
+
+  function getRegionOfDistrict(distCode) {
+    const d = (distCode || '').toUpperCase();
+    if (d.startsWith('DBD') || d.startsWith('DTL') || d.startsWith('PG')) return 'PG';
+    return 'SP';
+  }
 
   let masterData = loadLocalMaster();
   function loadLocalMaster() {
@@ -502,9 +541,10 @@
 
   const CHANGELOG_DATA = {
     ms: [
-      { ver: 'v2.0 (Latest)', desc: 'Rebrand ke PBAPP NRW v2.0 (kegunaan Seberang Perai & Penang Island); tambah Master Data Manager (⚙️ Data) untuk Add/Edit/Delete Staff, District, DMA & Kenderaan terus ke Google Sheet; tukar unit Flowrate ke m³/hr.' },
+      { ver: 'v2.1 (Latest)', desc: 'Tambah kunci Admin PIN (9874) untuk Master Data Manager (⚙️ Data); tambah filter Region (SP: SPT/SPU/SPS & PG: DBD/DTL) sebelum dropdown District & DMA.' },
+      { ver: 'v2.0', desc: 'Rebrand ke PBAPP NRW v2.0 (Seberang Perai & Penang Island); tambah Master Data Manager synced dengan Google Sheet; unit Flowrate m³/hr.' },
       { ver: 'v1.8', desc: 'Tambah dropdown Reading Cycle (Cycle 1, 3, 5, 7, 9, 11) auto ikut bulan + manifest.json untuk PWA Android.' },
-      { ver: 'v1.7', desc: 'Tambah Totalizer 2 / Backflow (optional); Changelog dwibahasa (BM/EN); Queue Manager manual sync; betulkan print CSS untuk PDF 1 muka surat.' },
+      { ver: 'v1.7', desc: 'Tambah Totalizer 2 / Backflow (optional); Changelog dwibahasa (BM/EN); Queue Manager manual sync; betulkan print CSS PDF 1 muka surat.' },
       { ver: 'v1.6', desc: 'Tambah Single-Page PDF Backup + butang Last PDF & modal Changelog.' },
       { ver: 'v1.5', desc: 'Folder gambar ikut bulan (Photos/YYYY-MM); dropdown kenderaan + manual plate; mod Tong / Pump / Pemotong Rumput.' },
       { ver: 'v1.4', desc: 'Fast Search DMA; compress 1024px @ 0.65 + fallback HEIC (heic2any).' },
@@ -514,7 +554,8 @@
       { ver: 'v1.0', desc: 'Prototype single-file HTML PWA + Google Apps Script backend.' }
     ],
     en: [
-      { ver: 'v2.0 (Latest)', desc: 'Rebranded to PBAPP NRW v2.0 (Seberang Perai & Penang Island); added Master Data Manager (⚙️ Data) to Add/Edit/Delete Staff, District, DMA & Vehicles synced with Google Sheets; updated Flowrate unit to m³/hr.' },
+      { ver: 'v2.1 (Latest)', desc: 'Added Admin PIN lock (9874) for Master Data Manager (⚙️ Data); added Region filter (SP: SPT/SPU/SPS & PG: DBD/DTL) before District & DMA dropdowns.' },
+      { ver: 'v2.0', desc: 'Rebranded to PBAPP NRW v2.0 (Seberang Perai & Penang Island); added Master Data Manager synced with Google Sheets; Flowrate unit m³/hr.' },
       { ver: 'v1.8', desc: 'Added Magflowmeter Reading Cycle dropdown (Cycle 1, 3, 5, 7, 9, 11) auto-selected by month + manifest.json for Android PWA.' },
       { ver: 'v1.7', desc: 'Added optional Totalizer 2 / Backflow; bilingual Changelog (BM/EN); Queue Manager for manual sync; fixed 1-page PDF print CSS.' },
       { ver: 'v1.6', desc: 'Added Single-Page PDF Backup + Last PDF button & Changelog modal.' },
@@ -530,6 +571,7 @@
   const mStaff = document.getElementById('mStaff');
   const fStaff = document.getElementById('fStaff');
   const fVehicleSelect = document.getElementById('fVehicleSelect');
+  const mRegion = document.getElementById('mRegion');
   const mDistrict = document.getElementById('mDistrict');
   const mDma = document.getElementById('mDma');
   const mCycle = document.getElementById('mCycle');
@@ -537,8 +579,28 @@
 
   mCycle.value = getAutoCycleByMonth();
 
+  function populateDistrictsByRegion(regionVal, keepDist = '') {
+    mDistrict.innerHTML = regionVal
+      ? '<option value="">-- Pilih District --</option>'
+      : '<option value="">-- Pilih Region dulu --</option>';
+
+    if (!regionVal) {
+      mDma.innerHTML = '<option value="">-- Pilih DMA --</option>';
+      return;
+    }
+
+    Object.keys(masterData.dmaByDistrict).sort()
+      .filter(d => getRegionOfDistrict(d) === regionVal)
+      .forEach(d => mDistrict.appendChild(new Option(d, d)));
+
+    if (keepDist && getRegionOfDistrict(keepDist) === regionVal && masterData.dmaByDistrict[keepDist]) {
+      mDistrict.value = keepDist;
+    }
+  }
+
   function populateDropdowns() {
     const prevStaff = mStaff.value || localStorage.getItem('nrw_staff') || '';
+    const prevRegion = mRegion.value || localStorage.getItem('nrw_region') || '';
     const prevDist = mDistrict.value || localStorage.getItem('nrw_district') || '';
     const prevDma = mDma.value || '';
     const prevVeh = fVehicleSelect.value || '';
@@ -557,14 +619,14 @@
     });
     if (prevVeh) fVehicleSelect.value = prevVeh;
 
-    mDistrict.innerHTML = '<option value="">-- Pilih District --</option>';
-    Object.keys(masterData.dmaByDistrict).sort().forEach(d => mDistrict.appendChild(new Option(d, d)));
-    if (prevDist && masterData.dmaByDistrict[prevDist]) mDistrict.value = prevDist;
+    if (prevRegion) mRegion.value = prevRegion;
+    populateDistrictsByRegion(mRegion.value, prevDist);
     populateDmas(mDistrict.value, dmaSearch.value, prevDma);
   }
 
   function populateDmas(dist, filterText = '', keepVal = '') {
     const q = filterText.trim().toLowerCase();
+    const reg = mRegion.value;
     mDma.innerHTML = '<option value="">-- Pilih DMA --</option>';
     if (dist && masterData.dmaByDistrict[dist]) {
       const list = masterData.dmaByDistrict[dist].filter(d => !q || d.toLowerCase().includes(q) || dist.toLowerCase().includes(q));
@@ -575,6 +637,7 @@
     }
     if (q) {
       Object.entries(masterData.dmaByDistrict).forEach(([dKey, arr]) => {
+        if (reg && getRegionOfDistrict(dKey) !== reg) return;
         arr.filter(d => d.toLowerCase().includes(q) || dKey.toLowerCase().includes(q)).forEach(dma => {
           const opt = new Option(`${dKey} - ${dma}`, dma);
           opt.dataset.district = dKey;
@@ -586,7 +649,13 @@
 
   populateDropdowns();
 
-  // Sync master data dari Google Sheet (senyap masa load)
+  mRegion.addEventListener('change', async () => {
+    localStorage.setItem('nrw_region', mRegion.value);
+    populateDistrictsByRegion(mRegion.value, '');
+    populateDmas('', dmaSearch.value, '');
+    await refreshMagflowSlots();
+  });
+
   async function pullMasterFromSheet(showToast = false) {
     if (!navigator.onLine || SCRIPT_URL.includes('GANTI_DENGAN_')) {
       if (showToast) toast('⚠️ Pastikan online & SCRIPT_URL sudah dikemaskini.', 'var(--warn)');
@@ -610,7 +679,7 @@
           renderMasterEditor();
           if (showToast) toast('✅ Senarai terkini disync dari Sheet!', 'var(--ok)');
         } else if (showToast) {
-          toast('ℹ️ Tab Master di Sheet masih kosong. Tekan "Simpan ke Sheet" untuk muat naik senarai awal.', 'var(--warn)');
+          toast('ℹ️ Tab Master di Sheet masih kosong. Tekan "Simpan ke Sheet".', 'var(--warn)');
         }
       }
     } catch {
@@ -619,10 +688,34 @@
   }
   pullMasterFromSheet(false);
 
-  // Master Data Manager UI
+  // Admin PIN Modal
+  const pinModal = document.getElementById('pinModal');
+  const adminPinInput = document.getElementById('adminPinInput');
   const masterModal = document.getElementById('masterModal');
-  let activeMdTab = 'staff';
 
+  document.getElementById('masterBtn').onclick = () => {
+    adminPinInput.value = '';
+    pinModal.classList.add('open');
+    setTimeout(() => adminPinInput.focus(), 100);
+  };
+  document.getElementById('closePinBtn').onclick = () => pinModal.classList.remove('open');
+  document.getElementById('cancelPinBtn').onclick = () => pinModal.classList.remove('open');
+  function verifyAdminPin() {
+    if (adminPinInput.value === ADMIN_PIN) {
+      pinModal.classList.remove('open');
+      renderMasterEditor();
+      masterModal.classList.add('open');
+    } else {
+      toast('❌ PIN Admin salah!', 'var(--err)');
+      adminPinInput.value = '';
+      adminPinInput.focus();
+    }
+  }
+  document.getElementById('unlockPinBtn').onclick = verifyAdminPin;
+  adminPinInput.addEventListener('keydown', e => { if (e.key === 'Enter') verifyAdminPin(); });
+
+  // Master Data Manager UI
+  let activeMdTab = 'staff';
   document.querySelectorAll('.md-tab').forEach(btn => {
     btn.onclick = () => {
       activeMdTab = btn.dataset.md;
@@ -658,7 +751,6 @@
       };
       return;
     }
-
     if (activeMdTab === 'vehicle') {
       box.innerHTML = `
         <div class="md-add-row">
@@ -686,8 +778,6 @@
       };
       return;
     }
-
-    // District & DMA
     const dists = Object.keys(masterData.dmaByDistrict).sort();
     const selDist = window._mdDist && masterData.dmaByDistrict[window._mdDist] ? window._mdDist : (dists[0] || '');
     window._mdDist = selDist;
@@ -695,11 +785,11 @@
 
     box.innerHTML = `
       <div class="md-add-row">
-        <input id="mdNewDist" placeholder="District baru (cth: DBD / DTL)" style="text-transform:uppercase;" />
+        <input id="mdNewDist" placeholder="District baru (cth: DBD / DTL / SPTA)" style="text-transform:uppercase;" />
         <button type="button" class="btn-pri" id="mdAddDistBtn">+ District</button>
       </div>
       <div class="md-add-row">
-        <select id="mdDistSelect">${dists.map(d => `<option value="${d}" ${d === selDist ? 'selected' : ''}>${d} (${masterData.dmaByDistrict[d].length})</option>`).join('')}</select>
+        <select id="mdDistSelect">${dists.map(d => `<option value="${d}" ${d === selDist ? 'selected' : ''}>[${getRegionOfDistrict(d)}] ${d} (${masterData.dmaByDistrict[d].length})</option>`).join('')}</select>
         <button type="button" class="btn-danger" id="mdDelDistBtn">Padam District</button>
       </div>
       <div class="md-add-row">
@@ -740,30 +830,13 @@
     };
   }
 
-  window.editStaff = i => {
-    const val = prompt('Edit nama staff:', masterData.staff[i]);
-    if (val && val.trim()) { masterData.staff[i] = val.trim().toUpperCase(); saveLocalMaster(); populateDropdowns(); renderMasterEditor(); }
-  };
+  window.editStaff = i => { const val = prompt('Edit nama staff:', masterData.staff[i]); if (val && val.trim()) { masterData.staff[i] = val.trim().toUpperCase(); saveLocalMaster(); populateDropdowns(); renderMasterEditor(); } };
   window.delStaff = i => { masterData.staff.splice(i, 1); saveLocalMaster(); populateDropdowns(); renderMasterEditor(); };
-  window.editVeh = i => {
-    const p = prompt('Edit no. plet:', masterData.vehicles[i].plate);
-    if (!p || !p.trim()) return;
-    const m = prompt('Edit model:', masterData.vehicles[i].model || '');
-    masterData.vehicles[i] = { plate: p.trim().toUpperCase(), model: (m || '').trim() };
-    saveLocalMaster(); populateDropdowns(); renderMasterEditor();
-  };
+  window.editVeh = i => { const p = prompt('Edit no. plet:', masterData.vehicles[i].plate); if (!p || !p.trim()) return; const m = prompt('Edit model:', masterData.vehicles[i].model || ''); masterData.vehicles[i] = { plate: p.trim().toUpperCase(), model: (m || '').trim() }; saveLocalMaster(); populateDropdowns(); renderMasterEditor(); };
   window.delVeh = i => { masterData.vehicles.splice(i, 1); saveLocalMaster(); populateDropdowns(); renderMasterEditor(); };
-  window.editDma = i => {
-    const d = window._mdDist;
-    const val = prompt(`Edit DMA (${d}):`, masterData.dmaByDistrict[d][i]);
-    if (val && val.trim()) { masterData.dmaByDistrict[d][i] = val.trim().toUpperCase(); saveLocalMaster(); populateDropdowns(); renderMasterEditor(); }
-  };
-  window.delDma = i => {
-    const d = window._mdDist;
-    masterData.dmaByDistrict[d].splice(i, 1); saveLocalMaster(); populateDropdowns(); renderMasterEditor();
-  };
+  window.editDma = i => { const d = window._mdDist; const val = prompt(`Edit DMA (${d}):`, masterData.dmaByDistrict[d][i]); if (val && val.trim()) { masterData.dmaByDistrict[d][i] = val.trim().toUpperCase(); saveLocalMaster(); populateDropdowns(); renderMasterEditor(); } };
+  window.delDma = i => { const d = window._mdDist; masterData.dmaByDistrict[d].splice(i, 1); saveLocalMaster(); populateDropdowns(); renderMasterEditor(); };
 
-  document.getElementById('masterBtn').onclick = () => { renderMasterEditor(); masterModal.classList.add('open'); };
   document.getElementById('closeMasterBtn').onclick = () => masterModal.classList.remove('open');
   document.getElementById('pullMasterBtn').onclick = () => pullMasterFromSheet(true);
   document.getElementById('pushMasterBtn').onclick = async () => {
@@ -773,9 +846,7 @@
       const r = await sendPayload({ type: 'saveMaster', master: masterData });
       if (r.status === 'ok') toast('✅ ' + r.message, 'var(--ok)');
       else toast('❌ ' + r.message, 'var(--err)');
-    } catch {
-      toast('❌ Gagal simpan ke Sheet. Semak internet / SCRIPT_URL.', 'var(--err)');
-    }
+    } catch { toast('❌ Gagal simpan ke Sheet. Semak internet / SCRIPT_URL.', 'var(--err)'); }
   };
 
   // Standard App Controls
@@ -814,12 +885,12 @@
 
   let lang = 'ms';
   const i18n = {
-    ms: { staff:'Nama Technician / Labourer *', searchDma:'Fast Search DMA / Sub-Zone', district:'District / Sub-Zone *', dma:'Pilih DMA *', cycle:'Reading Cycle (Auto ikut bulan, boleh tukar) *', totalizer:'Totalizer 1 (m³) *', totalizer2:'Totalizer 2 (m³)', flowrate:'Flowrate (m³/hr)', meterPhoto:'Gambar Screen Magflowmeter (Min 1) *', cabPhoto:'Gambar Cabinet Surrounding (Min 1) *', selectVehicle:'Pilih Kenderaan Pasukan *', manualPlate:'No. Pendaftaran Manual *', equipType:'Jenis Tong / Peralatan *', odometer:'Bacaan Odometer (km) *', rm:'Jumlah (RM)', liters:'Liter (L)', notes:'Catatan (Optional)', submit:'Hantar Rekod' },
-    en: { staff:'Technician / Labourer Name *', searchDma:'Fast Search DMA / Sub-Zone', district:'District / Sub-Zone *', dma:'Select DMA *', cycle:'Reading Cycle (Auto by month, overrideable) *', totalizer:'Totalizer 1 (m³) *', totalizer2:'Totalizer 2 (m³)', flowrate:'Flowrate (m³/hr)', meterPhoto:'Magflowmeter Screen Photo (Min 1) *', cabPhoto:'Cabinet Surrounding Photo (Min 1) *', selectVehicle:'Select Team Vehicle *', manualPlate:'Manual Plate Number *', equipType:'Jerrycan / Equipment Type *', odometer:'Odometer Reading (km) *', rm:'Amount (RM)', liters:'Liters (L)', notes:'Notes (Optional)', submit:'Submit Record' }
+    ms: { staff:'Nama Technician / Labourer *', region:'Region (Kawasan) *', searchDma:'Fast Search DMA / Sub-Zone', district:'District / Sub-Zone *', dma:'Pilih DMA *', cycle:'Reading Cycle (Auto ikut bulan, boleh tukar) *', totalizer:'Totalizer 1 (m³) *', totalizer2:'Totalizer 2 (m³)', flowrate:'Flowrate (m³/hr)', meterPhoto:'Gambar Screen Magflowmeter (Min 1) *', cabPhoto:'Gambar Cabinet Surrounding (Min 1) *', selectVehicle:'Pilih Kenderaan Pasukan *', manualPlate:'No. Pendaftaran Manual *', equipType:'Jenis Tong / Peralatan *', odometer:'Bacaan Odometer (km) *', rm:'Jumlah (RM)', liters:'Liter (L)', notes:'Catatan (Optional)', submit:'Hantar Rekod' },
+    en: { staff:'Technician / Labourer Name *', region:'Region (Area) *', searchDma:'Fast Search DMA / Sub-Zone', district:'District / Sub-Zone *', dma:'Select DMA *', cycle:'Reading Cycle (Auto by month, overrideable) *', totalizer:'Totalizer 1 (m³) *', totalizer2:'Totalizer 2 (m³)', flowrate:'Flowrate (m³/hr)', meterPhoto:'Magflowmeter Screen Photo (Min 1) *', cabPhoto:'Cabinet Surrounding Photo (Min 1) *', selectVehicle:'Select Team Vehicle *', manualPlate:'Manual Plate Number *', equipType:'Jerrycan / Equipment Type *', odometer:'Odometer Reading (km) *', rm:'Amount (RM)', liters:'Liters (L)', notes:'Notes (Optional)', submit:'Submit Record' }
   };
 
   function renderChangelog() {
-    document.getElementById('clModalTitle').textContent = '📋 Changelog (v1.0 → v2.0)';
+    document.getElementById('clModalTitle').textContent = '📋 Changelog (v1.0 → v2.1)';
     document.getElementById('changelogBody').innerHTML = CHANGELOG_DATA[lang].map(item =>
       `<div class="cl-item"><div class="cl-ver">${item.ver}</div><div class="cl-desc">${item.desc}</div></div>`
     ).join('');
@@ -1095,7 +1166,7 @@
 
     document.getElementById('pdfSheet').innerHTML = `
       <div class="pdf-top">
-        <div><h3>PBAPP NRW — Single-Page Backup (v2.0)</h3><div style="font-size:0.75rem;color:#475569;">${r.ts}</div></div>
+        <div><h3>PBAPP NRW — Single-Page Backup (v2.1)</h3><div style="font-size:0.75rem;color:#475569;">${r.ts}</div></div>
         <span class="pdf-status ${r.isQueued ? 'queued' : ''}">${r.statusLabel}</span>
       </div>
       <div class="pdf-grid">${rowsHtml}</div>
@@ -1129,8 +1200,10 @@
     if (!slotsState.cab.some(s=>s.raw))   return toast('Minimum 1 gambar Surrounding wajib!', 'var(--err)');
     const btn = document.getElementById('mSubmit'); btn.disabled=true; btn.textContent='Menanda watermark...';
     await refreshMagflowSlots();
-    const staff = mStaff.value, dist = resolveDistrict(), dma = mDma.value, cycle = mCycle.value;
-    localStorage.setItem('nrw_staff', staff); if (dist !== '-') localStorage.setItem('nrw_district', dist);
+    const staff = mStaff.value, reg = mRegion.value, dist = resolveDistrict(), dma = mDma.value, cycle = mCycle.value;
+    localStorage.setItem('nrw_staff', staff);
+    if (reg) localStorage.setItem('nrw_region', reg);
+    if (dist !== '-') localStorage.setItem('nrw_district', dist);
     const payload = {
       type:'magflow', staff, district:dist, dma, cycle,
       totalizer:document.getElementById('mTotalizer').value,
@@ -1149,8 +1222,10 @@
     } catch { const q=getQueue(); q.push(payload); saveQueue(q); toast('📶 Gagal/Offline — simpan Queue & sedia PDF!', 'var(--warn)'); }
     finally {
       buildPdfReceipt(payload, uploaded ? 'UPLOADED' : 'QUEUED / BACKUP', !uploaded);
-      e.target.reset(); mStaff.value=staff; fStaff.value=staff; mCycle.value=getAutoCycleByMonth();
-      if (dist!=='-') { mDistrict.value=dist; populateDmas(dist,''); } dmaSearch.value=''; initPhotoSlots(); btn.disabled=false; btn.textContent=i18n[lang].submit;
+      e.target.reset(); mStaff.value=staff; fStaff.value=staff; mRegion.value=reg; mCycle.value=getAutoCycleByMonth();
+      populateDistrictsByRegion(reg, dist !== '-' ? dist : '');
+      if (dist!=='-') populateDmas(dist,'');
+      dmaSearch.value=''; initPhotoSlots(); btn.disabled=false; btn.textContent=i18n[lang].submit;
     }
   };
 
