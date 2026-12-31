@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ms" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Guide — PBAPP NRW Reading &amp; Odo (v2.2)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0284c7;
+      --primary-soft: rgba(2, 132, 199, 0.1);
+      --ok: #16a34a;
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --err: #dc2626;
+      --code-bg: #e2e8f0;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #38bdf8;
+      --primary-soft: rgba(56, 189, 248, 0.14);
+      --warn-soft: rgba(217, 119, 6, 0.18);
+      --code-bg: #0f172a;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 48px;
+    }
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .topbar-sub {
+      font-size: 0.78rem;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+    .btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .toc-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .toc-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .toc-grid a {
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--primary-soft);
+      border: 1px solid transparent;
+      padding: 5px 10px;
+      border-radius: 999px;
+      transition: border-color 0.15s ease;
+    }
+    .toc-grid a:hover {
+      border-color: var(--primary);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--primary);
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary-soft);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p {
+      margin: 0 0 10px 0;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+    ul, ol {
+      margin: 0;
+      padding-left: 20px;
+    }
+    li {
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+    }
+    li:last-child {
+      margin-bottom: 0;
+    }
+    li ul {
+      margin-top: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84em;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .callout {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-left: 4px solid var(--warn);
+      background: var(--warn-soft);
+      border-radius: 0 10px 10px 0;
+      font-size: 0.88rem;
+    }
+    .callout strong {
+      color: var(--warn);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fff;
+      vertical-align: middle;
+    }
+    .badge-ok { background: var(--ok); }
+    .badge-warn { background: var(--warn); }
+    .footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 24px;
+    }
+    .lang-en { display: none; }
+    body.show-en .lang-ms { display: none; }
+    body.show-en .lang-en { display: block; }
+    span.lang-en { display: none; }
+    body.show-en span.lang-ms { display: none; }
+    body.show-en span.lang-en { display: inline; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff !important; color: #0f172a !important; padding: 0 !important; }
+      .topbar .actions, .toc { display: none !important; }
+      .topbar { position: static !important; background: #0284c7 !important; color: #fff !important; box-shadow: none !important; border-radius: 10px; margin-bottom: 14px; }
+      .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>
+          <span class="lang-ms">📘 User Guide: PBAPP NRW Reading &amp; Odo (v2.2)</span>
+          <span class="lang-en">📘 User Guide: PBAPP NRW Reading &amp; Odo (v2.2)</span>
+        </h1>
+        <div class="topbar-sub">
+          <span class="lang-ms">Panduan Pengguna Rasmi — Seberang Perai (SP) &amp; Penang Island (PG)</span>
+          <span class="lang-en">Official User Manual — Seberang Perai (SP) &amp; Penang Island (PG)</span>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="printBtn" type="button">🖨️ Print / PDF</button>
+        <button class="btn" id="langBtn" type="button">EN</button>
+        <button class="btn" id="themeBtn" type="button">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Quick Navigation -->
+    <nav class="toc" aria-label="Quick Navigation">
+      <div class="toc-title">
+        <span class="lang-ms">Isi Kandungan</span>
+        <span class="lang-en">Table of Contents</span>
+      </div>
+      <div class="toc-grid">
+        <a href="#s1">1. <span class="lang-ms">Persediaan Awal</span><span class="lang-en">Initial Setup</span></a>
+        <a href="#s2">2. <span class="lang-ms">Bar Atas &amp; Status</span><span class="lang-en">Topbar &amp; Status</span></a>
+        <a href="#s3">3. 💧 Magflowmeter</a>
+        <a href="#s4">4. ⛽ <span class="lang-ms">Odometer &amp; Minyak</span><span class="lang-en">Odometer &amp; Fuel</span></a>
+        <a href="#s5">5. <span class="lang-ms">Offline Queue &amp; PDF</span><span class="lang-en">Offline Queue &amp; PDF</span></a>
+        <a href="#s6">6. <span class="lang-ms">Master Data (Admin)</span><span class="lang-en">Master Data (Admin)</span></a>
+        <a href="#s7">7. <span class="lang-ms">Masalah Lazim</span><span class="lang-en">Troubleshooting</span></a>
+      </div>
+    </nav>
+
+    <!-- BM VERSION -->
+    <div class="lang-ms">
+      <section class="card" id="s1">
+        <h2>1. Persediaan Awal (Install di Phone Android)</h2>
+        <ul>
+          <li><strong>Jangan guna WhatsApp Viewer:</strong> Kalau dapat link dalam WhatsApp, tekan <code>⋮</code> → <strong>Open in Chrome</strong> (wajib buka guna Google Chrome).</li>
+          <li><strong>Save ke Home Screen / Install PWA:</strong> Dalam Chrome, tekan <code>⋮</code> atas kanan → pilih <strong>Install app</strong> atau <strong>Add to Home screen</strong> → <strong>Install</strong>.</li>
+          <li><strong>Benarkan Camera &amp; GPS:</strong> Tekan ikon <strong>tune / lock</strong> di sebelah URL Chrome → <strong>Permissions</strong> → set <strong>Camera</strong> dan <strong>Location (GPS)</strong> kepada <strong>Allow</strong>.</li>
+          <li><em>(Pengguna iPhone)</em>: Jika gambar gagal diproses (<code>.HEIC</code>), tukar tetapan kamera iPhone ke <strong>Settings → Camera → Formats → Most Compatible (JPEG)</strong>.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="s2">
+        <h2>2. Fungsi Bar Atas (Topbar) &amp; Status Bar</h2>
+        <ul>
+          <li><code>⚙️ Data</code> <strong>(Admin Sahaja):</strong> Buka <strong>Master Data Manager</strong> (dikunci dengan <strong>PIN Admin</strong>) untuk urus senarai Staff, District, DMA &amp; Kenderaan.</li>
+          <li><code>📄 PDF</code>: Buka semula rekod <strong>Single-Page PDF Backup</strong> terakhir yang dihantar.</li>
+          <li><code>📋 Log</code>: Semak sejarah kemas kini app (<em>Changelog</em> <code>v2.0 → v2.2</code>).</li>
+          <li><code>EN / BM</code>: Tukar bahasa antara Bahasa Melayu &amp; English.</li>
+          <li><code>🌙 / ☀️</code>: Tukar mod paparan Cerah (<em>Light Mode</em>) atau Gelap (<em>Dark Mode</em>).</li>
+          <li><strong>Bar Status:</strong>
+            <ul>
+              <li><span class="badge badge-ok">ONLINE</span> / <span class="badge badge-warn">OFFLINE</span> — Menunjukkan status sambungan internet.</li>
+              <li><code>GPS: ...</code> — Koordinat lokasi semasa yang akan dicop pada gambar.</li>
+              <li><code>Queue: X</code> — Bilangan rekod yang belum sempat dihantar ke Google Sheet (tekan untuk buka <strong>Queue Manager</strong>).</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card" id="s3">
+        <h2>3. Tab 1: 💧 Magflowmeter</h2>
+        <p>Gunakan tab ini untuk merekod bacaan meter DMA di lapangan.</p>
+        <ol>
+          <li><strong>Nama Technician / Labourer *:</strong> Pilih nama anda (sistem akan ingat nama terakhir secara automatik).</li>
+          <li><strong>Region (Kawasan) *:</strong>
+            <ul>
+              <li><code>SP</code> — Seberang Perai (<code>SPT</code>, <code>SPU</code>, <code>SPS</code>)</li>
+              <li><code>PG</code> — Penang Island (<code>DBD</code>, <code>DTL</code>)</li>
+            </ul>
+          </li>
+          <li><strong>Fast Search DMA / Sub-Zone:</strong> Taip nama DMA atau kod district untuk carian pantas (tekan <code>✕</code> untuk padam carian).</li>
+          <li><strong>District &amp; DMA *:</strong> Dropdown akan ditapis secara dinamik mengikut Region yang dipilih.</li>
+          <li><strong>Reading Cycle *:</strong> Dipilih secara <strong>automatik ikut bulan semasa</strong> (<code>Cycle 1</code> hingga <code>Cycle 11</code>), tetapi boleh ditukar secara manual jika perlu.</li>
+          <li><strong>Bacaan Meter:</strong>
+            <ul>
+              <li><strong>Totalizer 1 (m³) *:</strong> Wajib diisi.</li>
+              <li><strong>Totalizer 2 (m³):</strong> <em>Optional</em> (untuk bacaan <em>backflow</em>).</li>
+              <li><strong>Flowrate (m³/hr):</strong> <em>Optional</em>.</li>
+            </ul>
+          </li>
+          <li><strong>Gambar (Wajib Min 1, Max 3 setiap bahagian):</strong>
+            <ul>
+              <li><strong>Gambar Screen Magflowmeter</strong> &amp; <strong>Gambar Cabinet Surrounding</strong>.</li>
+              <li>Tekan <code>+ Tambah Gambar</code> jika perlu lebih dari 1 gambar.</li>
+              <li>Setiap gambar akan <strong>dimampatkan</strong> dan <strong>dicop watermark automatik</strong> (Tag, District/DMA, Cycle, Tarikh/Masa Malaysia, GPS &amp; Nama Staf).</li>
+            </ul>
+          </li>
+          <li><strong>Catatan &amp; Hantar:</strong> Isi catatan jika ada isu (cth: bateri lemah/pintu rosak), kemudian tekan <strong>Hantar Rekod</strong>.</li>
+        </ol>
+      </section>
+
+      <section class="card" id="s4">
+        <h2>4. Tab 2: ⛽ Odometer &amp; Minyak</h2>
+        <p>Gunakan tab ini untuk rekod isi minyak kenderaan pasukan atau peralatan lapangan.</p>
+        <ul>
+          <li><strong>Pilih Mod:</strong>
+            <ul>
+              <li><strong>🚗 Kenderaan (Odometer):</strong> Pilih no. plet kenderaan dari senarai (atau pilih <code>MANUAL</code> untuk taip no. plet sendiri). <strong>Bacaan Odometer (km) wajib diisi</strong> untuk mod ini.</li>
+              <li><strong>🛢️ Tong / Pump / Rumput:</strong> Pilih jenis peralatan (Water Pump / Pemotong Rumput / Genset). <strong>Bacaan Odometer tidak diperlukan</strong> (<em>optional</em> — dihantar sebagai <code>-</code>).</li>
+            </ul>
+          </li>
+          <li><strong>Jumlah (RM) &amp; Liter (L):</strong> Masukkan jumlah belian dan liter minyak.</li>
+          <li><strong>Gambar:</strong>
+            <ul>
+              <li><strong>Gambar Odometer / Tong *:</strong> Wajib diambil.</li>
+              <li><strong>Gambar Resit Minyak:</strong> <em>Optional</em> — slot berasingan ber-watermark (<code>RESIT MINYAK</code>) yang terus disimpan ke Google Drive, Sheet (<code>Link Resit</code>), dan PDF backup.</li>
+            </ul>
+          </li>
+          <li><strong>Hantar Rekod:</strong> Tekan <strong>Hantar Rekod</strong> selepas selesai.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="s5">
+        <h2>5. Offline Queue &amp; Single-Page PDF Backup</h2>
+        <ul>
+          <li><strong>Bila tiada line internet (<code>OFFLINE</code>):</strong> Rekod yang dihantar <strong>tidak akan hilang</strong> — ia disimpan automatik dalam <code>Queue</code>.</li>
+          <li><strong>Cara Sync Manual:</strong> Bila dah dapat line, tekan butang <code>Queue: X</code> → tekan <strong>🚀 Hantar Semua (Sync)</strong>.</li>
+          <li><strong>Single-Page PDF Backup:</strong> Setiap kali hantar rekod (sama ada berjaya upload atau masuk Queue), resit <strong>1 muka surat A4</strong> akan dipaparkan. Tekan <strong>🖨️ Save as PDF (1 Page)</strong> untuk simpan sebagai bukti sokongan di phone.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="s6">
+        <h2>6. Master Data Manager (Admin Sahaja — <code>⚙️ Data</code>)</h2>
+        <ul>
+          <li>Tekan <code>⚙️ Data</code> di topbar → masukkan <strong>PIN Admin</strong> (simpan secara dalaman, jangan kongsi pada staf biasa).</li>
+          <li>Terdapat 3 tab pengurusan: <code>Staff</code>, <code>District &amp; DMA</code>, dan <code>Kenderaan</code> untuk <strong>Add / Edit / Padam</strong> data.</li>
+          <li><strong>💾 Simpan ke Sheet:</strong> Wajib tekan selepas buat perubahan supaya data terkini disimpan ke Google Sheet.</li>
+          <li><strong>🔄 Sync dari Sheet:</strong> Tarik senarai terkini daripada Google Sheet ke phone.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="s7">
+        <h2>7. Masalah Lazim (Quick Troubleshooting)</h2>
+        <ul>
+          <li><strong>Tajuk app masih <code>v2.1</code> (belum bertukar ke <code>v2.2</code>):</strong>
+            <ul>
+              <li>Buka link dalam <strong>Google Chrome</strong> → tekan ikon <strong>tune / lock</strong> → <strong>Site settings</strong> → <strong>Delete data</strong>, kemudian reload halaman.</li>
+            </ul>
+          </li>
+          <li><strong>Butang kamera tak buka / gambar tak keluar:</strong> Pastikan buka di <strong>Google Chrome</strong> (bukan preview WhatsApp) dan semak kebenaran <strong>Camera = Allow</strong>.</li>
+          <li><strong>Lokasi GPS tulis <code>GPS: Off</code>:</strong> Hidupkan GPS/Location di phone dan pastikan kebenaran <strong>Location = Allow</strong> untuk Chrome.</li>
+        </ul>
+        <div class="callout">
+          <strong>Penting:</strong> Pastikan <code>Queue: 0</code> sebelum buat <em>Clear storage / Delete data</em> supaya rekod offline yang belum dihantar tidak terpadam.
+        </div>
+      </section>
+    </div>
+
+    <!-- EN VERSION -->
+    <div class="lang-en">
+      <section class="card" id="s1-en">
+        <h2>1. Initial Setup (Install on Android Phone)</h2>
+        <ul>
+          <li><strong>Do not use WhatsApp Viewer:</strong> If opened from WhatsApp, tap <code>⋮</code> → <strong>Open in Chrome</strong> (must use Google Chrome).</li>
+          <li><strong>Save to Home Screen / Install PWA:</strong> In Chrome, tap <code>⋮</code> (top right) → select <strong>Install app</strong> or <strong>Add to Home screen</strong> → <strong>Install</strong>.</li>
+          <li><strong>Allow Camera &amp; GPS:</strong> Tap the <strong>tune / lock</strong> icon beside Chrome's URL → <strong>Permissions</strong> → set <strong>Camera</strong> and <strong>Location (GPS)</strong> to <strong>Allow</strong>.</li>
+          <li><em>(iPhone Users)</em>: If images fail to process (<code>.HEIC</code>), change camera format in <strong>Settings → Camera → Formats → Most Compatible (JPEG)</strong>.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="s2-en">
+        <h2>2. Topbar &amp; Status Bar Functions</h2>
+        <ul>
+          <li><code>⚙️ Data</code> <strong>(Admin Only):</strong> Opens <strong>Master Data Manager</strong> (locked with <strong>Admin PIN</strong>) to manage Staff, District, DMA &amp; Vehicle lists.</li>
+          <li><code>📄 PDF</code>: Reopens the last submitted <strong>Single-Page PDF Backup</strong>.</li>
+          <li><code>📋 Log</code>: View app update history (<em>Changelog</em> <code>v2.0 → v2.2</code>).</li>
+          <li><code>EN / BM</code>: Toggle between Bahasa Melayu and English.</li>
+          <li><code>🌙 / ☀️</code>: Toggle Light Mode or Dark Mode.</li>
+          <li><strong>Status Bar:</strong>
+            <ul>
+              <li><span class="badge badge-ok">ONLINE</span> / <span class="badge badge-warn">OFFLINE</span> — Shows current network connection status.</li>
+              <li><code>GPS: ...</code> — Current coordinates stamped onto photos.</li>
+              <li><code>Queue: X</code> — Number of unsent records waiting to sync (tap to open <strong>Queue Manager</strong>).</li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card" id="s3-en">
+        <h2>3. Tab 1: 💧 Magflowmeter</h2>
+        <p>Use this tab to record DMA magflowmeter readings in the field.</p>
+        <ol>
+          <li><strong>Technician / Labourer Name *:</strong> Select your name (the app remembers your last selection).</li>
+          <li><strong>Region *:</strong>
+            <ul>
+              <li><code>SP</code> — Seberang Perai (<code>SPT</code>, <code>SPU</code>, <code>SPS</code>)</li>
+              <li><code>PG</code> — Penang Island (<code>DBD</code>, <code>DTL</code>)</li>
+            </ul>
+          </li>
+          <li><strong>Fast Search DMA / Sub-Zone:</strong> Type a DMA name or district code to filter quickly (tap <code>✕</code> to clear).</li>
+          <li><strong>District &amp; DMA *:</strong> Dropdowns dynamically filter based on the selected Region.</li>
+          <li><strong>Reading Cycle *:</strong> <strong>Auto-selected by current month</strong> (<code>Cycle 1</code> to <code>Cycle 11</code>), and can be overridden manually.</li>
+          <li><strong>Meter Readings:</strong>
+            <ul>
+              <li><strong>Totalizer 1 (m³) *:</strong> Required.</li>
+              <li><strong>Totalizer 2 (m³):</strong> <em>Optional</em> (for backflow reading).</li>
+              <li><strong>Flowrate (m³/hr):</strong> <em>Optional</em>.</li>
+            </ul>
+          </li>
+          <li><strong>Photos (Min 1, Max 3 each):</strong>
+            <ul>
+              <li><strong>Magflowmeter Screen Photo</strong> &amp; <strong>Cabinet Surrounding Photo</strong>.</li>
+              <li>Tap <code>+ Add Photo</code> if more than 1 photo is needed.</li>
+              <li>All photos are <strong>compressed</strong> and <strong>auto-watermarked</strong> (Tag, District/DMA, Cycle, Malaysia Date/Time, GPS &amp; Staff Name).</li>
+            </ul>
+          </li>
+          <li><strong>Notes &amp; Submit:</strong> Add remarks if needed (e.g., low battery / cabinet issue), then tap <strong>Submit Record</strong>.</li>
+        </ol>
+      </section>
+
+      <section class="card" id="s4-en">
+        <h2>4. Tab 2: ⛽ Odometer &amp; Fuel</h2>
+        <p>Use this tab to log fuel refills for team vehicles or field equipment.</p>
+        <ul>
+          <li><strong>Select Mode:</strong>
+            <ul>
+              <li><strong>🚗 Vehicle (Odometer):</strong> Select a vehicle plate (or choose <code>MANUAL</code> to type a plate). <strong>Odometer reading (km) is required</strong> in this mode.</li>
+              <li><strong>🛢️ Jerrycan / Pump / Grass Cutter:</strong> Select equipment type. <strong>Odometer reading is not required</strong> (<em>optional</em> — recorded as <code>-</code>).</li>
+            </ul>
+          </li>
+          <li><strong>Amount (RM) &amp; Liters (L):</strong> Enter purchase amount and fuel volume.</li>
+          <li><strong>Photos:</strong>
+            <ul>
+              <li><strong>Odometer / Fuel Photo *:</strong> Required.</li>
+              <li><strong>Fuel Receipt Photo:</strong> <em>Optional</em> — separate watermarked slot (<code>RESIT MINYAK</code>) saved to Google Drive, Sheet (<code>Link Resit</code>), and PDF backup.</li>
+            </ul>
+          </li>
+          <li><strong>Submit:</strong> Tap <strong>Submit Record</strong> when complete.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="s5-en">
+        <h2>5. Offline Queue &amp; Single-Page PDF Backup</h2>
+        <ul>
+          <li><strong>When offline (<code>OFFLINE</code>):</strong> Submitted records are <strong>not lost</strong> — they are automatically saved to <code>Queue</code>.</li>
+          <li><strong>Manual Sync:</strong> Once back online, tap <code>Queue: X</code> → tap <strong>🚀 Sync All</strong>.</li>
+          <li><strong>Single-Page PDF Backup:</strong> After every submission (uploaded or queued), a <strong>1-page A4 receipt</strong> appears. Tap <strong>🖨️ Save as PDF (1 Page)</strong> to save a copy on your phone.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="s6-en">
+        <h2>6. Master Data Manager (Admin Only — <code>⚙️ Data</code>)</h2>
+        <ul>
+          <li>Tap <code>⚙️ Data</code> on the topbar → enter the <strong>Admin PIN</strong> (keep internal; do not share with regular field staff).</li>
+          <li>Contains 3 management tabs: <code>Staff</code>, <code>District &amp; DMA</code>, and <code>Vehicles</code> to <strong>Add / Edit / Delete</strong> records.</li>
+          <li><strong>💾 Save to Sheet:</strong> Must tap after making changes to persist updates to Google Sheets.</li>
+          <li><strong>🔄 Sync from Sheet:</strong> Pull the latest master lists from Google Sheets to the device.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="s7-en">
+        <h2>7. Quick Troubleshooting</h2>
+        <ul>
+          <li><strong>App title still shows <code>v2.1</code> instead of <code>v2.2</code>:</strong>
+            <ul>
+              <li>Open the link in <strong>Google Chrome</strong> → tap the <strong>tune / lock</strong> icon → <strong>Site settings</strong> → <strong>Delete data</strong>, then reload.</li>
+            </ul>
+          </li>
+          <li><strong>Camera does not open:</strong> Make sure you are using <strong>Google Chrome</strong> (not WhatsApp preview) and check <strong>Camera = Allow</strong>.</li>
+          <li><strong>GPS shows <code>GPS: Off</code>:</strong> Turn on phone Location/GPS and ensure <strong>Location = Allow</strong> for Chrome.</li>
+        </ul>
+        <div class="callout">
+          <strong>Important:</strong> Confirm <code>Queue: 0</code> before clearing storage or deleting site data so unsent offline records are not lost.
+        </div>
+      </section>
+    </div>
+
+    <div class="footer">
+      PBAPP NRW Reading &amp; Odo v2.2 &bull; User Guide
+    </div>
+  </main>
+
+  <script>
+    const langBtn = document.getElementById('langBtn');
+    const themeBtn = document.getElementById('themeBtn');
+    const printBtn = document.getElementById('printBtn');
+
+    langBtn.addEventListener('click', () => {
+      const isEn = document.body.classList.toggle('show-en');
+      langBtn.textContent = isEn ? 'BM' : 'EN';
+    });
+
+    themeBtn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+    });
+
+    printBtn.addEventListener('click', () => window.print());
+  </script>
+</body>
+</html>
